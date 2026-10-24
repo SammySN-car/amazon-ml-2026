@@ -17,6 +17,7 @@ POSTPROC = os.environ.get("POSTPROC", "none")
 os.makedirs(OUT, exist_ok=True)
 
 def pick(cols, *pats):
+    """The pick function iterates through a list of column strings (cols) and a variable number of pattern strings (pats). It checks if each pattern, converted to lowercase, is present within any of the column strings, also converted to lowercase. If a match is found, the corresponding column string is immediately returned."""
     for p in pats:
         for c in cols:
             if p.lower() in c.lower():
