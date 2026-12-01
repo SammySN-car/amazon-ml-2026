@@ -49,6 +49,7 @@ del e2, e3, ct2, ct3
 gc.collect()
 
 def collect(suffix, want_score=False):
+    """Retrieves data from NPZ files matching a specified suffix, requiring exactly 434 files to proceed. It sorts the files by a numerical identifier in the filename and extracts the ri and pid arrays from each file. After validating that the extracted ri and pid values are monotone and within range, it returns the concatenated ri, pid, and optionally the score array."""
     files = glob.glob(f"{OUTD}/*.{suffix}.npz")
     if len(files) != 434:
         raise SystemExit(f"ABORT: {len(files)} {suffix} files (need 434 - inference incomplete?)")
