@@ -61,12 +61,10 @@ def predict(X):
     Xs = X[:, COLIDX]
     acc = None
     for i, mdl in enumerate(MODELS):
-        if KINDS[i] == "xgb":
-            p = mdl.predict_proba(Xs)[:, 1]
-        elif KINDS[i] == "lgbm":
+        if KINDS[i] == "lgbm":
             p = np.asarray(mdl.predict(Xs)).reshape(-1)
         else:
-            # CatBoost: predict() returns hard class labels; probabilities match train.py's gate
+            # xgb and CatBoost; CatBoost predict() returns hard class labels, probabilities match train.py's gate
             p = mdl.predict_proba(Xs)[:, 1]
         acc = W[i] * p if acc is None else acc + W[i] * p
     return acc.astype(np.float32)
@@ -117,7 +115,7 @@ def work(job):
     except Exception as e:
         return ("ERR", n, 0, 0, f"{type(e).__name__}: {e}")
 
-jobs = [(i, f, x) for i, f, x in zip(ids, cand_files, x_files)]
+jobs = list(zip(ids, cand_files, x_files))
 t0 = time.time(); ok = errs = pass_tot = 0
 with get_context("fork").Pool(NW) as pool:
     for r in pool.imap_unordered(work, jobs, chunksize=1):
