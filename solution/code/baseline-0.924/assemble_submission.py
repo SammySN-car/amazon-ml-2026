@@ -14,6 +14,8 @@ BASE = "/home/ubuntu/dataset/student_resource/dataset"
 OUTD = os.environ.get("OUTD", "/home/ubuntu/test_out")
 OUT = os.environ.get("OUTDIR", "/home/ubuntu/output")
 POSTPROC = os.environ.get("POSTPROC", "none")
+if POSTPROC not in ("none", "country", "country+1to1"):
+    raise SystemExit(f"ABORT: POSTPROC={POSTPROC!r}; expected none | country | country+1to1")
 os.makedirs(OUT, exist_ok=True)
 
 def pick(cols, *pats):

@@ -70,12 +70,10 @@ def predict(X):
     Xs = X[:, COLIDX]
     acc = None
     for i, mdl in enumerate(MODELS):
-        if KINDS[i] == "xgb":
-            p = mdl.predict_proba(Xs)[:, 1]
-        elif KINDS[i] == "lgbm":
+        if KINDS[i] == "lgbm":
             p = np.asarray(mdl.predict(Xs)).reshape(-1)
         else:
-            # CatBoost: predict() returns hard class labels; probabilities match train.py's gate
+            # xgb and CatBoost; CatBoost predict() returns hard class labels, probabilities match train.py's gate
             p = mdl.predict_proba(Xs)[:, 1]
         acc = W[i] * p if acc is None else acc + W[i] * p
     return acc.astype(np.float32)

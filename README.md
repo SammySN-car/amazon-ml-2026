@@ -58,6 +58,20 @@ in git; regenerate them with `solution/code/baseline-0.924/training.ipynb`, or
 download them from this repository's GitHub Releases when attached. The
 challenge dataset is the organizers' data and is not included.
 
+## Tests
+
+Small offline tests (synthetic inputs, no dataset or models) cover the shared
+feature code, the submission validator and the assembler's `POSTPROC` guard:
+
+```bash
+pip install -r requirements-ci.txt
+ruff check .
+pytest -q
+```
+
+`assemble_submission.py` now aborts on a `POSTPROC` value other than
+`none | country | country+1to1`.
+
 ## Team
 
 - Part of Team TheAnarchy.

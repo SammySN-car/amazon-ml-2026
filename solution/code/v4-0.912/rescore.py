@@ -61,12 +61,10 @@ def predict(X):
     Xs = X[:, COLIDX]
     acc = None
     for i, mdl in enumerate(MODELS):
-        if KINDS[i] == "xgb":
-            p = mdl.predict_proba(Xs)[:, 1]
-        elif KINDS[i] == "lgbm":
+        if KINDS[i] == "lgbm":
             p = np.asarray(mdl.predict(Xs)).reshape(-1)
         else:
-            # CatBoost: predict() returns hard class labels; probabilities match train.py's gate
+            # xgb and CatBoost; CatBoost predict() returns hard class labels, probabilities match train.py's gate
             p = mdl.predict_proba(Xs)[:, 1]
         acc = W[i] * p if acc is None else acc + W[i] * p
     return acc.astype(np.float32)
@@ -87,8 +85,12 @@ if ids != [chunk_id(f, r"X\.npy") for f in x_files]:
 nlink = 0
 for f in cand_files:
     dst = os.path.join(OUTD, os.path.basename(f))
-    if not os.path.exists(dst):
-        os.symlink(os.path.realpath(f), dst); nlink += 1
+    src = os.path.realpath(f)
+    if os.path.lexists(dst):
+        if os.path.realpath(dst) == src:
+            continue
+        os.remove(dst)  # stale link from a run with another SRCD, or a broken link
+    os.symlink(src, dst); nlink += 1
 print(f"cand symlinks: {nlink} created | existing pass files to overwrite: "
       f"{len(glob.glob(OUTD + '/*.pass.npz'))}", flush=True)
 
@@ -117,7 +119,7 @@ def work(job):
     except Exception as e:
         return ("ERR", n, 0, 0, f"{type(e).__name__}: {e}")
 
-jobs = [(i, f, x) for i, f, x in zip(ids, cand_files, x_files)]
+jobs = list(zip(ids, cand_files, x_files))
 t0 = time.time(); ok = errs = pass_tot = 0
 with get_context("fork").Pool(NW) as pool:
     for r in pool.imap_unordered(work, jobs, chunksize=1):
