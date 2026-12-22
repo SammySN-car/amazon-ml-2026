@@ -85,8 +85,12 @@ if ids != [chunk_id(f, r"X\.npy") for f in x_files]:
 nlink = 0
 for f in cand_files:
     dst = os.path.join(OUTD, os.path.basename(f))
-    if not os.path.exists(dst):
-        os.symlink(os.path.realpath(f), dst); nlink += 1
+    src = os.path.realpath(f)
+    if os.path.lexists(dst):
+        if os.path.realpath(dst) == src:
+            continue
+        os.remove(dst)  # stale link from a run with another SRCD, or a broken link
+    os.symlink(src, dst); nlink += 1
 print(f"cand symlinks: {nlink} created | existing pass files to overwrite: "
       f"{len(glob.glob(OUTD + '/*.pass.npz'))}", flush=True)
 
