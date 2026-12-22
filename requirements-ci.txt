@@ -1,0 +1,6 @@
+# Offline test + lint deps only: no model libraries, no dataset.
+numpy>=2.0
+polars>=1.0
+rapidfuzz>=3.0
+pytest>=8
+ruff>=0.6

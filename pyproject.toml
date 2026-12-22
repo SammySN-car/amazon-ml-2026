@@ -1,0 +1,15 @@
+# Lint scope: tests/ get the full rule set. solution/code/ holds frozen competition
+# snapshots, so only pyflakes (F) runs there and they are not reformatted; eda.py is a
+# notebook export with intentionally re-executed cells and is skipped.
+[tool.ruff]
+line-length = 110
+extend-exclude = ["*.ipynb", "solution/code/v4-0.912/eda.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"solution/**" = ["E", "W", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
