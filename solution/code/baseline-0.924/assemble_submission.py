@@ -17,6 +17,7 @@ POSTPROC = os.environ.get("POSTPROC", "none")
 os.makedirs(OUT, exist_ok=True)
 
 def pick(cols, *pats):
+    """The pick function iterates through a list of column strings (cols) and a variable number of pattern strings (pats). It checks if each pattern, converted to lowercase, is present within any of the column strings, also converted to lowercase. If a match is found, the corresponding column string is immediately returned."""
     for p in pats:
         for c in cols:
             if p.lower() in c.lower():
@@ -48,6 +49,7 @@ del e2, e3, ct2, ct3
 gc.collect()
 
 def collect(suffix, want_score=False):
+    """Retrieves data from NPZ files matching a specified suffix, requiring exactly 434 files to proceed. It sorts the files by a numerical identifier in the filename and extracts the ri and pid arrays from each file. After validating that the extracted ri and pid values are monotone and within range, it returns the concatenated ri, pid, and optionally the score array."""
     files = glob.glob(f"{OUTD}/*.{suffix}.npz")
     if len(files) != 434:
         raise SystemExit(f"ABORT: {len(files)} {suffix} files (need 434 - inference incomplete?)")
